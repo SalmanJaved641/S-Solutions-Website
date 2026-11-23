@@ -12,7 +12,7 @@ interface Particle {
   twinkle: number;
 }
 
-export function ParticleGlyph() {
+export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -49,7 +49,7 @@ export function ParticleGlyph() {
       octx.textBaseline = "middle";
       octx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
       try { (octx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "-0.06em"; } catch { /* older browsers */ }
-      octx.fillText(GLYPH, off.width / 2, off.height / 2);
+      octx.fillText(glyph, off.width / 2, off.height / 2);
       const { data } = octx.getImageData(0, 0, off.width, off.height);
       const gap = Math.max(2, Math.min(4, Math.round(fontSize / 90)));
       const points: { x: number; y: number }[] = [];
@@ -185,7 +185,7 @@ export function ParticleGlyph() {
       wrap.removeEventListener("pointermove", onMove);
       wrap.removeEventListener("pointerleave", onLeave);
     };
-  }, []);
+  }, [glyph]);
 
   return (
     <div ref={wrapRef} className="relative aspect-square w-full max-w-md select-none" aria-hidden="true">

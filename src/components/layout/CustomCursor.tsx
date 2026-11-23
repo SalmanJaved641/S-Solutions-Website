@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
 
+const POSITION_SMOOTHING_MS = 95;
+const SCALE_SMOOTHING_MS = 55;
+const MAX_FRAME_MS = 64;
+
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -10,16 +14,28 @@ export function CustomCursor() {
     if (!node) return;
     document.documentElement.classList.add("custom-cursor-active");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let targetX = -100, targetY = -100, currentX = -100, currentY = -100, scale = 1, targetScale = 1, hoverScale = 1, frame = 0;
-    const tick = () => {
-      currentX += (targetX - currentX) * (reduced ? 1 : 0.22);
-      currentY += (targetY - currentY) * (reduced ? 1 : 0.22);
-      scale += (targetScale - scale) * (reduced ? 1 : 0.3);
+    let targetX = -100, targetY = -100, currentX = -100, currentY = -100, scale = 1, targetScale = 1, hoverScale = 1, frame = 0, hidden = false, last = performance.now();
+    const approach = (value: number, goal: number, duration: number, delta: number) => {
+      if (reduced) return goal;
+      const next = value + (goal - value) * (1 - Math.exp(-delta / duration));
+      return Math.abs(goal - next) < 0.05 ? goal : next;
+    };
+    const tick = (now: number) => {
+      const delta = Math.min(Math.max(now - last, 0), MAX_FRAME_MS);
+      last = now;
+      currentX = approach(currentX, targetX, POSITION_SMOOTHING_MS, delta);
+      currentY = approach(currentY, targetY, POSITION_SMOOTHING_MS, delta);
+      scale = approach(scale, targetScale, SCALE_SMOOTHING_MS, delta);
       node.style.transform = `translate3d(${currentX - 13}px,${currentY - 13}px,0) scale(${scale})`;
       frame = requestAnimationFrame(tick);
     };
-    const move = (event: PointerEvent) => { targetX = event.clientX; targetY = event.clientY; node.dataset.visible = "true"; };
-    const leave = () => { node.dataset.visible = "false"; };
+    const move = (event: PointerEvent) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+      hidden = Boolean((event.target as Element | null)?.closest?.("[data-cursor='hide']"));
+      node.dataset.visible = hidden ? "false" : "true";
+    };
+    const leave = () => { hidden = false; node.dataset.visible = "false"; };
     const over = (event: PointerEvent) => { const target = event.target as HTMLElement; hoverScale = target.closest("a,button,[role='button'],[data-cursor='interactive']") ? 1.28 : target.closest("input,textarea,select") ? 0.62 : 1; targetScale = hoverScale; };
     const down = () => { targetScale *= 0.78; };
     const up = () => { targetScale = hoverScale; };

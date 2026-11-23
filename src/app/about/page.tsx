@@ -4,13 +4,12 @@ import { About } from "@/components/home/About";
 import { MissionVision } from "@/components/about/MissionVision";
 import { WhatWeBring } from "@/components/about/WhatWeBring";
 import { DesignToolkit } from "@/components/home/DesignToolkit";
-import { Technologies } from "@/components/home/Technologies";
 import { AboutCta } from "@/components/about/AboutCta";
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about S Solutions, our mission, vision, principles, and the technologies we use to build, market, and scale brands.",
+    "Learn about S Solutions — the studio behind our web, Shopify and performance-marketing work, and the mission and vision that guide it.",
   alternates: { canonical: "/about" },
 };
 
@@ -22,7 +21,6 @@ export default function AboutPage() {
       <MissionVision />
       <WhatWeBring />
       <DesignToolkit />
-      <Technologies />
       <AboutCta />
     </main>
   );
