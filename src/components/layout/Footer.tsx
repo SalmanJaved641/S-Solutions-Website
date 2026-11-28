@@ -16,6 +16,7 @@ export function Footer() {
         <div className="md:hidden">
           <BrandMark full />
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted">{footerContent.tagline}</p>
+          <FooterSocial className="mt-6" />
           <div className="mt-8">
             <FooterAccordion />
           </div>
@@ -69,7 +70,7 @@ export function Footer() {
             </div>
           </div>
         </div>
-        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/8 pt-7 text-center text-xs text-white/45 sm:flex-row">
+        <div className="mt-0 flex flex-col items-center justify-center gap-2 border-t border-white/8 pt-6 text-center text-xs text-white/45 md:mt-14 md:pt-7">
           <p>© {year} | {footerContent.copyrightLabel}</p>
           <p>
             {footerContent.poweredByLabel}{" "}

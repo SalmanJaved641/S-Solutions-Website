@@ -5,13 +5,11 @@ import { Mail, MapPin, MessageCircle, Minus, Plus } from "lucide-react";
 import { siteConfig, whatsappUrl } from "@/config/site";
 import { footerNav } from "@/config/nav";
 import { cn } from "@/lib/cn";
-import { FooterSocial } from "./FooterSocial";
 
-type PanelId = "social" | "links" | "contact";
+type PanelId = "links" | "contact";
 
 const panels: { id: PanelId; title: string }[] = [
-  { id: "social", title: "Social" },
-  { id: "links", title: "Links" },
+  { id: "links", title: "Quick Links" },
   { id: "contact", title: "Contact Us" },
 ];
 
@@ -26,7 +24,7 @@ export function FooterAccordion() {
         const triggerId = `${uid}-${id}-trigger`;
         const panelId = `${uid}-${id}-panel`;
         return (
-          <div key={id} className="border-b border-white/10">
+          <div key={id} className="border-b border-white/10 last:border-b-0">
             <h2>
               <button
                 type="button"
@@ -34,7 +32,7 @@ export function FooterAccordion() {
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setActive(open ? null : id)}
-                className="flex w-full items-center justify-between gap-4 rounded-lg py-4 text-left font-heading text-sm font-semibold text-white transition-colors duration-300 hover:text-primary-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:text-secondary-400"
+                className="flex w-full items-center justify-between gap-4 rounded-lg py-4 text-left font-heading text-[1.0625rem] font-semibold text-white transition-colors duration-300 hover:text-primary-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:text-secondary-400"
               >
                 {title}
                 <span
@@ -58,7 +56,6 @@ export function FooterAccordion() {
             >
               <div>
                 <div className="pb-5">
-                  {id === "social" && <FooterSocial />}
                   {id === "links" && (
                     <nav aria-label="Footer navigation" className="grid gap-3">
                       {footerNav.map((item) => (
