@@ -1,6 +1,8 @@
+"use client";
+import { Fragment, useRef } from "react";
 import { Globe, Megaphone, ShoppingBag, Smartphone, type LucideIcon } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle, type MotionValue } from "motion/react";
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import { stackedServices } from "@/content/services";
 import { assets } from "@/config/assets";
 import { Container } from "@/components/ui/Container";
@@ -11,29 +13,125 @@ const order = ["shopify", "web", "apps", "marketing"];
 const shades = ["#09224a", "#0b2c5d", "#0d356f", "#104080"];
 const icons: Record<string, LucideIcon> = { shopify: ShoppingBag, web: Globe, apps: Smartphone, marketing: Megaphone };
 
-export function ServicesStack() {
-  const cards = order.map((id) => stackedServices.find((item) => item.id === id)!);
-  return <section id="services-detail" className="section-space bg-bg"><Container><SectionHeading eyebrow="CAPABILITIES" title="Services built to stack up" /><div className="mt-16 pb-10">{cards.map((service, index) => {
-    const Icon = icons[service.id] ?? Globe;
-    const style = {
-      "--stack-top": `${index}rem`,
-      "--stack-top-lg": `calc(5.5rem + ${index * 3.4}rem)`,
-      "--stack-z": String(index + 1),
-      background: shades[index],
-      marginBottom: "22vh",
-    } as CSSProperties;
-    return <article key={service.id} className="service-stack-card sticky flex min-h-[27rem] flex-col justify-center rounded-[2rem] border border-white/15 px-4 pt-[5.5rem] pb-4 shadow-[0_-20px_60px_rgba(0,0,0,.25)] sm:min-h-[30rem] sm:px-7 sm:pt-[6rem] sm:pb-7 lg:min-h-[35rem] lg:p-12" style={style}>
-      <div className="grid items-center gap-4 sm:gap-6 lg:grid-cols-[1fr_.9fr] lg:gap-9">
+function StackCard({
+  service,
+  index,
+  depth,
+  reduced,
+}: {
+  service: (typeof stackedServices)[number];
+  index: number;
+  depth: MotionValue<number> | null;
+  reduced: boolean | null;
+}) {
+  const Icon = icons[service.id] ?? Globe;
+  const fallbackScale = useTransform(() => 1);
+  const fallbackDim = useTransform(() => 0);
+  const activeDepth = depth ?? fallbackDim;
+  const computedScale = useTransform(activeDepth, [0, 1, 2, 3], [1, 0.96, 0.92, 0.88]);
+  const computedDim = useTransform(activeDepth, [0, 1, 2, 3], [0, 0.24, 0.46, 0.66]);
+  const scaleX = !reduced && depth ? computedScale : fallbackScale;
+  const dimOpacity = !reduced && depth ? computedDim : fallbackDim;
+
+  const style = {
+    "--stack-top": `calc(4.5rem + ${index * 1.1}rem)`,
+    "--stack-top-lg": `calc(4.75rem + ${index * 1.15}rem)`,
+    "--stack-z": String(index + 1),
+    background: shades[index],
+    transformOrigin: "top center",
+    scaleX,
+  } as MotionStyle;
+
+  const imageSrc = assets.serviceImages[service.id];
+
+  return (
+    <motion.article
+      className="service-stack-card sticky relative flex flex-col justify-center overflow-hidden rounded-[1.75rem] border border-white/15 p-5 pt-7 shadow-[0_-20px_60px_rgba(0,0,0,.35)] sm:rounded-[2rem] sm:p-7 sm:pt-8 lg:min-h-[25rem] lg:p-9"
+      style={style}
+    >
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 bg-[#00050f]"
+        style={{ opacity: dimOpacity }}
+      />
+      <div className="relative z-10 grid items-center gap-5 sm:gap-6 lg:grid-cols-[4fr_6fr] lg:gap-8">
         <div>
-          <div className="flex items-center gap-3 sm:gap-4 lg:gap-5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-secondary-400 sm:size-11 lg:size-14"><Icon className="size-[18px] sm:size-5 lg:size-7" /></span>
-            <h3 className="font-heading text-2xl font-semibold leading-[1.05] tracking-[-.045em] sm:text-4xl lg:text-[clamp(2.5rem,5vw,5rem)] lg:leading-[.95] lg:tracking-[-.055em]">{service.title}</h3>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-secondary-400 sm:size-11 lg:size-12">
+              <Icon className="size-[18px] sm:size-5 lg:size-6" />
+            </span>
+            <h3 className="font-heading text-2xl font-semibold leading-[1.08] tracking-[-.04em] sm:text-3xl lg:text-[clamp(1.85rem,2.6vw,2.65rem)] lg:leading-[1.04]">
+              {service.title}
+            </h3>
           </div>
-          <p className="mt-2 text-[.78rem] leading-6 text-white/70 sm:mt-4 sm:text-sm sm:leading-7 lg:mt-6 lg:max-w-xl lg:text-base">{service.description}</p>
-          <div className="mt-2.5 flex flex-wrap gap-1.5 sm:gap-2 lg:mt-7">{service.offers.map((offer) => <span key={offer} className="rounded-full border border-white/15 bg-black/10 px-2 py-1 font-mono text-[.5rem] uppercase tracking-[.11em] text-white/65 sm:px-2.5 sm:py-1.5 lg:px-3 lg:py-2 lg:text-[.55rem]">{offer}</span>)}</div>
+          <p className="mt-2.5 text-[.82rem] leading-6 text-white/75 sm:mt-4 sm:text-sm sm:leading-7 lg:mt-5">
+            {service.description}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-4 sm:gap-2 lg:mt-6">
+            {service.offers.map((offer) => (
+              <span
+                key={offer}
+                className="rounded-full border border-white/15 bg-black/15 px-2.5 py-1 font-mono text-[.52rem] uppercase tracking-[.11em] text-white/70 sm:px-3 sm:py-1.5 lg:text-[.58rem]"
+              >
+                {offer}
+              </span>
+            ))}
+          </div>
         </div>
-        {assets.serviceImages[service.id] ? <div className="flex h-[8.5rem] items-center justify-center overflow-hidden rounded-2xl border border-white/12 bg-black/25 p-2 sm:h-44 sm:p-4 lg:h-auto lg:min-h-72"><Image src={assets.serviceImages[service.id]!} alt={`${service.title} service`} width={1832} height={858} className="h-full w-auto max-w-full rounded-xl object-contain lg:h-auto lg:w-full" /></div> : <ServiceVisual id={service.id as "web" | "shopify" | "marketing" | "apps"} className="h-[8.5rem] min-h-0 sm:h-44 lg:h-auto lg:min-h-72" />}
+        {imageSrc ? (
+          <Image
+            src={imageSrc}
+            alt={`${service.title} service`}
+            width={1832}
+            height={859}
+            sizes="(min-width: 1024px) 660px, 100vw"
+            className="aspect-[1832/859] w-full rounded-2xl object-cover"
+          />
+        ) : (
+          <ServiceVisual
+            id={service.id as "web" | "shopify" | "marketing" | "apps"}
+            className="aspect-[1832/859] min-h-0 w-full"
+          />
+        )}
       </div>
-    </article>;
-  })}</div></Container></section>;
+    </motion.article>
+  );
+}
+
+export function ServicesStack() {
+  const reduced = useReducedMotion();
+  const m1 = useRef<HTMLDivElement>(null);
+  const m2 = useRef<HTMLDivElement>(null);
+  const m3 = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress: p1 } = useScroll({ target: m1, offset: ["start 72%", "start 94px"] });
+  const { scrollYProgress: p2 } = useScroll({ target: m2, offset: ["start 72%", "start 113px"] });
+  const { scrollYProgress: p3 } = useScroll({ target: m3, offset: ["start 72%", "start 131px"] });
+
+  const d0 = useTransform([p1, p2, p3], ([a, b, c]: number[]) => a + b + c);
+  const d1 = useTransform([p2, p3], ([b, c]: number[]) => b + c);
+  const depths = [d0, d1, p3, null] as const;
+  const markers = [null, m1, m2, m3] as const;
+
+  const cards = order.map((id) => stackedServices.find((item) => item.id === id)!);
+
+  return (
+    <section id="services-detail" className="section-space bg-bg">
+      <Container>
+        <SectionHeading eyebrow="CAPABILITIES" title="Services built to stack up" />
+        <div className="mt-12 pb-6 sm:mt-14">
+          {cards.map((service, index) => {
+            const markerRef = markers[index];
+            return (
+              <Fragment key={service.id}>
+                {markerRef && <div ref={markerRef} className="pointer-events-none h-0 w-full" aria-hidden="true" />}
+                <StackCard service={service} index={index} depth={depths[index]} reduced={reduced} />
+                {index < cards.length - 1 && <div className="h-5 sm:h-6" aria-hidden="true" />}
+              </Fragment>
+            );
+          })}
+        </div>
+      </Container>
+    </section>
+  );
 }

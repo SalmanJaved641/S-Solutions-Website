@@ -22,7 +22,17 @@ export const assets: AssetManifest = {
     "N Grow": "/images/brands/7 N Grow.png",
     "Doctor Viga": "/images/brands/8 Docter Viga.png",
   },
-  projectImages: {},
+  projectImages: {
+    novarox: "/images/work/1 Novarox.png",
+    "sante-et-beaute": "/images/work/2 Santé et Beaute.png",
+    "red-comb-alarm": "/images/work/3 Red Comb Alarm.png",
+    "drop-shelf": "/images/work/4 Drop Shelf.png",
+    "performance-dashboard": "/images/work/5 Performance Dashboard.png",
+    "ghar-per": "/images/work/6 Ghar Per.JPG",
+    yetp: "/images/work/7 YETP.JPG",
+    "lazy-mall": "/images/work/8 Lazy Mall.png",
+    nimbus: "/images/work/9 NIMBUS.JPG",
+  },
   serviceImages: {
     web: "/images/services/Web Dev.png",
     shopify: "/images/services/Shopify E-commerce.png",
