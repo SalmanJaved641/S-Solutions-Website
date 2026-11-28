@@ -3,7 +3,13 @@ import { useEffect, useRef } from "react";
 
 const GLYPH = "</>";
 
-type SymbolState = "coding" | "transforming-to-gear" | "gear" | "transforming-to-code";
+type SymbolState =
+  | "coding"
+  | "transforming-to-marketing"
+  | "marketing"
+  | "transforming-to-growth"
+  | "growth"
+  | "transforming-to-code";
 
 interface Point {
   x: number;
@@ -21,7 +27,8 @@ interface Particle {
   phase: number;
   twinkle: number;
   targetCode: Point;
-  targetGear: Point;
+  targetMarketing: Point;
+  targetGrowth: Point;
 }
 
 export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
@@ -44,7 +51,7 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
     let visible = true;
     let last = performance.now();
 
-    // Two-way transformation state machine
+    // Three-symbol transformation state machine: Coding -> Marketing -> Growth -> Coding -> ...
     let symbolState: SymbolState = "coding";
     let destructionStartTime = 0;
     let assemblyStartTime = 0;
@@ -54,7 +61,7 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
     // cursor lets them drift home again.
     const pointer = { x: -9999, y: -9999, px: -9999, py: -9999, inside: false, energy: 0 };
 
-    // Samples the coding glyph into an array of candidate points
+    // 1. Samples the coding glyph into an array of candidate points
     const sampleGlyph = (): Point[] => {
       const off = document.createElement("canvas");
       off.width = Math.max(1, width);
@@ -83,9 +90,138 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
       return points;
     };
 
-    // Samples an 8-tooth settings gear with a circular body and hollow center,
+    // Shared rounded-rectangle path used by the growth sampler.
+    const roundRectPath = (
+      c: CanvasRenderingContext2D,
+      rx: number,
+      ry: number,
+      rw: number,
+      rh: number,
+      radius: number
+    ) => {
+      c.beginPath();
+      c.moveTo(rx + radius, ry);
+      c.lineTo(rx + rw - radius, ry);
+      c.arcTo(rx + rw, ry, rx + rw, ry + radius, radius);
+      c.lineTo(rx + rw, ry + rh - radius);
+      c.arcTo(rx + rw, ry + rh, rx + rw - radius, ry + rh, radius);
+      c.lineTo(rx + radius, ry + rh);
+      c.arcTo(rx, ry + rh, rx, ry + rh - radius, radius);
+      c.lineTo(rx, ry + radius);
+      c.arcTo(rx, ry, rx + radius, ry, radius);
+      c.closePath();
+    };
+
+    // 2. Samples a simple outline megaphone with radiating burst dashes,
     // resampled to match the exact particle count of the coding glyph.
-    const sampleGear = (targetCount: number): Point[] => {
+    const sampleMarketing = (targetCount: number): Point[] => {
+      const off = document.createElement("canvas");
+      off.width = Math.max(1, width);
+      off.height = Math.max(1, height);
+      const octx = off.getContext("2d", { willReadFrequently: true });
+      if (!octx) return [];
+
+      const s = Math.min(off.width, off.height);
+      const cx = off.width / 2;
+      const cy = off.height / 2;
+
+      octx.strokeStyle = "#fff";
+      octx.lineCap = "round";
+      octx.lineJoin = "round";
+      octx.lineWidth = Math.max(2, s * 0.018);
+
+      // Outline megaphone kept to the same visual scale as the coding and
+      // growth symbols so all three scatter with the same mouse effort.
+      const tilt = -0.3;
+      const bodyL = s * 0.28;
+      const backH = s * 0.095;
+      const mouthH = s * 0.22;
+      const backX = -bodyL / 2;
+      const mouthX = bodyL / 2;
+
+      octx.save();
+      octx.translate(cx - s * 0.045, cy + s * 0.03);
+      octx.rotate(tilt);
+
+      // Cone body: narrow back on the left flaring to the mouth on the right
+      octx.beginPath();
+      octx.moveTo(backX, -backH / 2);
+      octx.lineTo(mouthX, -mouthH / 2);
+      octx.lineTo(mouthX, mouthH / 2);
+      octx.lineTo(backX, backH / 2);
+      octx.closePath();
+      octx.stroke();
+
+      // Rounded back cap
+      octx.beginPath();
+      octx.ellipse(backX, 0, s * 0.02, backH * 0.55, 0, 0, Math.PI * 2);
+      octx.stroke();
+
+      // Flared mouth rim with a small speaker half-circle inside
+      octx.beginPath();
+      octx.ellipse(mouthX, 0, s * 0.042, mouthH * 0.55, 0, 0, Math.PI * 2);
+      octx.stroke();
+      octx.beginPath();
+      octx.arc(mouthX - s * 0.018, 0, s * 0.028, -Math.PI / 2, Math.PI / 2);
+      octx.stroke();
+
+      // Handle hanging below the body, counter-rotated to point downwards
+      octx.save();
+      octx.translate(backX + bodyL * 0.35, backH * 0.5);
+      octx.rotate(-tilt + 0.12);
+      octx.beginPath();
+      octx.moveTo(-s * 0.02, 0);
+      octx.lineTo(s * 0.02, 0);
+      octx.lineTo(s * 0.03, s * 0.15);
+      octx.lineTo(-s * 0.03, s * 0.15);
+      octx.closePath();
+      octx.stroke();
+      octx.restore();
+
+      octx.restore();
+
+      // Burst dashes fanning out from the mouth, as in the reference image
+      const mcx = cx - s * 0.045 + Math.cos(tilt) * (mouthX + s * 0.042);
+      const mcy = cy + s * 0.03 + Math.sin(tilt) * (mouthX + s * 0.042);
+      for (const angle of [-1.35, -1.0, -0.65, -0.3, 0.05]) {
+        octx.beginPath();
+        octx.moveTo(mcx + Math.cos(angle) * s * 0.13, mcy + Math.sin(angle) * s * 0.13);
+        octx.lineTo(mcx + Math.cos(angle) * s * 0.2, mcy + Math.sin(angle) * s * 0.2);
+        octx.stroke();
+      }
+
+      const { data } = octx.getImageData(0, 0, off.width, off.height);
+      const gap = 2;
+      const raw: Point[] = [];
+      for (let y = 0; y < off.height; y += gap) {
+        for (let x = 0; x < off.width; x += gap) {
+          if (data[(y * off.width + x) * 4 + 3] > 128) raw.push({ x, y });
+        }
+      }
+
+      if (raw.length === 0) return [];
+
+      // Sort marketing points radially by angle around center
+      raw.sort((a, b) => {
+        const angA = Math.atan2(a.y - cy, a.x - cx);
+        const angB = Math.atan2(b.y - cy, b.x - cx);
+        if (Math.abs(angA - angB) > 0.03) return angA - angB;
+        return Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy);
+      });
+
+      // Resample to the exact targetCount of particles
+      const result: Point[] = [];
+      const M = raw.length;
+      for (let i = 0; i < targetCount; i++) {
+        const idx = Math.floor((i * M) / targetCount);
+        result.push({ x: raw[idx].x, y: raw[idx].y });
+      }
+      return result;
+    };
+
+    // 3. Samples the desktop growth monitor with rising bar chart & arrow,
+    // resampled to match the exact particle count of the coding glyph.
+    const sampleGrowth = (targetCount: number): Point[] => {
       const off = document.createElement("canvas");
       off.width = Math.max(1, width);
       off.height = Math.max(1, height);
@@ -95,43 +231,116 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
       const cx = off.width / 2;
       const cy = off.height / 2;
 
-      // Sizing calibrated to match visual scale of the coding symbol
-      const rOuter = Math.min(width, height) * 0.235;
-      const rRoot = rOuter * 0.75;
-      const rHole = rOuter * 0.35;
+      // Sizing calibrated to match visual scale of coding symbol & marketing
+      const monW = Math.min(width, height) * 0.52;
+      const monH = monW * 0.65;
+      const standH = monW * 0.16;
 
-      const teeth = 8;
-      const step = (Math.PI * 2) / teeth;
-      const deg = Math.PI / 180;
+      const x0 = cx - monW / 2;
+      const y0 = cy - (monH + standH) / 2;
 
-      // Draw 8-tooth gear profile with root arcs, tapered flanks, and crest arcs
-      octx.beginPath();
-      for (let i = 0; i < teeth; i++) {
-        const mid = i * step;
-        const a0 = mid - step * 0.5;
-        const a1 = mid - 11 * deg;
-        const a2 = mid - 6 * deg;
-        const a3 = mid + 6 * deg;
-        const a4 = mid + 11 * deg;
-        const a5 = mid + step * 0.5;
+      const screenX = x0 + 7;
+      const screenY = y0 + 7;
+      const screenW = monW - 14;
+      const screenH = monH - 24;
 
-        octx.arc(cx, cy, rRoot, a0, a1, false);
-        octx.lineTo(cx + Math.cos(a2) * rOuter, cy + Math.sin(a2) * rOuter);
-        octx.arc(cx, cy, rOuter, a2, a3, false);
-        octx.lineTo(cx + Math.cos(a4) * rRoot, cy + Math.sin(a4) * rRoot);
-        octx.arc(cx, cy, rRoot, a4, a5, false);
-      }
-      octx.closePath();
+      // Outer monitor bezel & casing
       octx.fillStyle = "#fff";
+      roundRectPath(octx, x0, y0, monW, monH, 10);
       octx.fill();
 
-      // Cut out the clearly visible hollow center hole
+      // Cut out inner screen display area
       octx.globalCompositeOperation = "destination-out";
-      octx.beginPath();
-      octx.arc(cx, cy, rHole, 0, Math.PI * 2);
+      roundRectPath(octx, screenX, screenY, screenW, screenH, 4);
       octx.fill();
       octx.globalCompositeOperation = "source-over";
 
+      // Monitor bottom chin center power/camera dot
+      const chinY = screenY + screenH + (y0 + monH - (screenY + screenH)) / 2;
+      octx.beginPath();
+      octx.arc(cx, chinY, 2.5, 0, Math.PI * 2);
+      octx.fill();
+
+      // Monitor stand (neck) & curved pedestal base
+      const neckWTop = monW * 0.12;
+      const neckWBot = monW * 0.18;
+      const neckTopY = y0 + monH;
+      const neckBotY = neckTopY + standH * 0.65;
+
+      octx.beginPath();
+      octx.moveTo(cx - neckWTop / 2, neckTopY);
+      octx.lineTo(cx + neckWTop / 2, neckTopY);
+      octx.lineTo(cx + neckWBot / 2, neckBotY);
+      octx.lineTo(cx - neckWBot / 2, neckBotY);
+      octx.closePath();
+      octx.fill();
+
+      const baseW = monW * 0.44;
+      const baseH = standH * 0.35;
+      const baseY = neckBotY;
+      roundRectPath(octx, cx - baseW / 2, baseY, baseW, baseH, 4);
+      octx.fill();
+
+      // Inside Screen: Rising Bar Chart
+      const padX = screenW * 0.08;
+      const padBottom = screenH * 0.10;
+      const padTop = screenH * 0.16;
+
+      const baselineY = screenY + screenH - padBottom;
+      const chartW = screenW - padX * 2;
+      const chartH = screenH - padBottom - padTop;
+
+      const barCount = 5;
+      const barHeights = [0.22, 0.38, 0.54, 0.46, 0.76];
+      const barGap = 8;
+      const barW = (chartW - (barCount - 1) * barGap) / barCount;
+
+      const barCenters: { x: number; topY: number }[] = [];
+
+      for (let i = 0; i < barCount; i++) {
+        const bx = screenX + padX + i * (barW + barGap);
+        const bh = barHeights[i] * chartH;
+        const by = baselineY - bh;
+        roundRectPath(octx, bx, by, barW, bh, 2);
+        octx.fill();
+        barCenters.push({ x: bx + barW / 2, topY: by });
+      }
+
+      // Inside Screen: Upward Trending Line with Arrowhead
+      const p0 = { x: barCenters[0].x - barW * 0.3, y: barCenters[0].topY - 14 };
+      const p1 = { x: barCenters[1].x, y: barCenters[1].topY - 16 };
+      const p2 = { x: barCenters[2].x, y: barCenters[2].topY - 18 };
+      const p3 = { x: barCenters[3].x, y: barCenters[3].topY - 12 };
+      const p4 = { x: barCenters[4].x + barW * 0.3, y: screenY + padTop * 0.5 };
+
+      octx.lineWidth = 4.5;
+      octx.lineCap = "round";
+      octx.lineJoin = "round";
+      octx.strokeStyle = "#fff";
+
+      octx.beginPath();
+      octx.moveTo(p0.x, p0.y);
+      octx.lineTo(p1.x, p1.y);
+      octx.lineTo(p2.x, p2.y);
+      octx.lineTo(p3.x, p3.y);
+      octx.lineTo(p4.x, p4.y);
+      octx.stroke();
+
+      // Arrowhead pointing along the direction of (p4 - p3)
+      const angle = Math.atan2(p4.y - p3.y, p4.x - p3.x);
+      const headLen = 13;
+      const aAngle1 = angle + Math.PI * 0.78;
+      const aAngle2 = angle - Math.PI * 0.78;
+
+      octx.beginPath();
+      octx.moveTo(p4.x, p4.y);
+      octx.lineTo(p4.x + Math.cos(aAngle1) * headLen, p4.y + Math.sin(aAngle1) * headLen);
+      octx.lineTo(p4.x + Math.cos(angle) * (headLen * 0.4), p4.y + Math.sin(angle) * (headLen * 0.4));
+      octx.lineTo(p4.x + Math.cos(aAngle2) * headLen, p4.y + Math.sin(aAngle2) * headLen);
+      octx.closePath();
+      octx.fill();
+
+      // Extract points from canvas
       const { data } = octx.getImageData(0, 0, off.width, off.height);
       const gap = 3;
       const raw: Point[] = [];
@@ -143,7 +352,7 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
 
       if (raw.length === 0) return [];
 
-      // Sort gear points radially by angle around center
+      // Sort growth points radially around center
       raw.sort((a, b) => {
         const angA = Math.atan2(a.y - cy, a.x - cx);
         const angB = Math.atan2(b.y - cy, b.x - cx);
@@ -175,7 +384,7 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
       const cx = width / 2;
       const cy = height / 2;
 
-      // Sample coding points and sort them radially to match gear layout
+      // Sample coding points and sort them radially to match marketing & growth layout
       const rawCode = sampleGlyph();
       if (rawCode.length === 0) return;
 
@@ -186,14 +395,24 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
         return Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy);
       });
 
-      // Sample gear targets with identical particle count
-      const gearTargets = sampleGear(codeTargets.length);
+      // Sample marketing and growth targets with identical particle count
+      const marketingTargets = sampleMarketing(codeTargets.length);
+      const growthTargets = sampleGrowth(codeTargets.length);
 
-      const isCurrentGear = symbolState === "gear" || symbolState === "transforming-to-code";
+      // The active target is wherever the current state is heading, so a resize
+      // mid-transformation keeps the in-flight morph aimed at the right symbol.
+      const activeKey =
+        symbolState === "marketing" || symbolState === "transforming-to-marketing"
+          ? "targetMarketing"
+          : symbolState === "growth" || symbolState === "transforming-to-growth"
+            ? "targetGrowth"
+            : "targetCode";
 
       particles = codeTargets.map((pt, i) => {
-        const gPt = gearTargets[i] || pt;
-        const activeTarget = isCurrentGear ? gPt : pt;
+        const mPt = marketingTargets[i] || pt;
+        const grPt = growthTargets[i] || pt;
+        const targets = { targetCode: pt, targetMarketing: mPt, targetGrowth: grPt };
+        const activeTarget = targets[activeKey];
         return {
           hx: activeTarget.x,
           hy: activeTarget.y,
@@ -205,7 +424,8 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
           phase: Math.random() * Math.PI * 2,
           twinkle: 0.6 + Math.random() * 1.6,
           targetCode: pt,
-          targetGear: gPt,
+          targetMarketing: mPt,
+          targetGrowth: grPt,
         };
       });
     };
@@ -226,7 +446,8 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
       last = now;
       const t = now / 1000;
 
-      const isInteractive = symbolState === "coding" || symbolState === "gear";
+      const isInteractive =
+        symbolState === "coding" || symbolState === "marketing" || symbolState === "growth";
 
       // Pointer physics & energy tracking
       const moved = pointer.inside ? Math.hypot(pointer.x - pointer.px, pointer.y - pointer.py) : 0;
@@ -309,14 +530,20 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
             if (destructionStartTime === 0) {
               destructionStartTime = now;
             } else if (now - destructionStartTime >= 140) {
-              // Trigger transformation!
+              // Trigger next transformation in cycle: Coding -> Marketing -> Growth -> Coding -> ...
               if (symbolState === "coding") {
-                symbolState = "transforming-to-gear";
+                symbolState = "transforming-to-marketing";
                 for (const p of particles) {
-                  p.hx = p.targetGear.x;
-                  p.hy = p.targetGear.y;
+                  p.hx = p.targetMarketing.x;
+                  p.hy = p.targetMarketing.y;
                 }
-              } else {
+              } else if (symbolState === "marketing") {
+                symbolState = "transforming-to-growth";
+                for (const p of particles) {
+                  p.hx = p.targetGrowth.x;
+                  p.hy = p.targetGrowth.y;
+                }
+              } else if (symbolState === "growth") {
                 symbolState = "transforming-to-code";
                 for (const p of particles) {
                   p.hx = p.targetCode.x;
@@ -352,9 +579,11 @@ export function ParticleGlyph({ glyph = GLYPH }: { glyph?: string } = {}) {
               assemblyStartTime = now;
             } else if (now - assemblyStartTime >= 140) {
               // New symbol is assembled and stable: re-enable mouse interaction
-              if (symbolState === "transforming-to-gear") {
-                symbolState = "gear";
-              } else {
+              if (symbolState === "transforming-to-marketing") {
+                symbolState = "marketing";
+              } else if (symbolState === "transforming-to-growth") {
+                symbolState = "growth";
+              } else if (symbolState === "transforming-to-code") {
                 symbolState = "coding";
               }
               assemblyStartTime = 0;
