@@ -27,7 +27,8 @@ export function ProjectsGrid({ page = false, category }: { page?: boolean; categ
               <Reveal key={project.id}>
                 <FlipCard
                   label={project.name}
-                  className="h-[14.5rem] sm:h-[16.5rem] lg:h-[18.5rem]"
+                  href={`/projects/${project.id}`}
+                  className="h-[15rem] sm:h-[17.5rem] lg:h-[19.5rem]"
                   front={
                     <span className="flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[.035] p-2 sm:p-3">
                       {imageSrc ? (
@@ -58,19 +59,25 @@ export function ProjectsGrid({ page = false, category }: { page?: boolean; categ
                         <span className="block font-heading text-sm font-semibold leading-snug sm:text-xl lg:text-2xl">
                           {project.name}
                         </span>
-                        <span className="mt-1.5 block text-[11px] leading-[1.45] text-white/75 sm:mt-3 sm:text-xs sm:leading-6 lg:text-sm">
+                        <span className="mt-1.5 line-clamp-3 block text-[11px] leading-[1.42] text-white/75 sm:mt-2.5 sm:line-clamp-4 sm:text-xs sm:leading-5 lg:text-sm lg:leading-6">
                           {project.description}
                         </span>
                       </span>
-                      <span className="mt-2 flex flex-wrap gap-1.5 sm:mt-4 sm:gap-2">
-                        {project.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-full border border-white/10 bg-white/[.03] px-2 py-0.5 font-mono text-[.48rem] uppercase tracking-[.08em] text-white/65 sm:px-2.5 sm:py-1 sm:text-[.55rem]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
+                      <span className="mt-2 flex flex-col items-start gap-2.5 sm:mt-3 sm:gap-3">
+                        <span className="flex flex-wrap gap-1.5 sm:gap-2">
+                          {project.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full border border-white/10 bg-white/[.03] px-2 py-0.5 font-mono text-[.48rem] uppercase tracking-[.08em] text-white/65 sm:px-2.5 sm:py-1 sm:text-[.55rem]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-400/40 bg-primary-500/20 px-3 py-1 text-[11px] font-semibold text-white transition group-hover:bg-primary-500 sm:px-3.5 sm:py-1.5 sm:text-xs">
+                          View Project
+                          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                        </span>
                       </span>
                     </span>
                   }
