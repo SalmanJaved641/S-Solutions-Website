@@ -28,8 +28,8 @@ export function Process() {
     </Container>
     <div className="process-stage relative mx-auto mt-2 flex min-h-0 w-full flex-1 flex-col items-center justify-end px-5 sm:px-8">
       <div className="process-wheel pointer-events-none absolute left-1/2 top-11 -translate-x-1/2 sm:top-12" aria-hidden="true">
-        <div className="process-wheel-track absolute -inset-[10px] rounded-full sm:-inset-[14px]" />
-        <div className="process-wheel-dome absolute inset-[10px] rounded-full sm:inset-[14px]" />
+        <div className="process-wheel-track absolute -inset-[5px] rounded-full sm:-inset-[7px]" />
+        <div className="process-wheel-dome absolute inset-[5px] rounded-full sm:inset-[7px]" />
         {processSteps.map((item, index) => {
           const angle = 90 - (index - active) * ANGLE_STEP;
           const onArc = angle >= 0 && angle <= 180;
