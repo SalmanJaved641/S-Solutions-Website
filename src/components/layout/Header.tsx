@@ -10,9 +10,9 @@ import { MobileMenu } from "./MobileMenu";
 
 function Status() {
   return (
-    <span className="flex items-center gap-2 whitespace-nowrap text-xs font-medium text-white/75">
+    <span className="flex items-center gap-2 whitespace-nowrap text-sm font-medium text-white/75">
       Available for work
-      <span className="online-dot" aria-hidden="true" />
+      <span className="online-dot ml-2" aria-hidden="true" />
     </span>
   );
 }

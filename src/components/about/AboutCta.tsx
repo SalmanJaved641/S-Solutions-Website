@@ -21,7 +21,7 @@ export function AboutCta() {
             <Button href="/contact" icon={<ArrowUpRight size={17} />}>
               Start a Project
             </Button>
-            <Button href="/#services" variant="glass">
+            <Button href="/services" variant="glass">
               Explore Our Services
             </Button>
           </div>

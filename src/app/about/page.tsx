@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AboutHero } from "@/components/about/AboutHero";
-import { About } from "@/components/home/About";
+
 import { MissionVision } from "@/components/about/MissionVision";
 import { WhatWeBring } from "@/components/about/WhatWeBring";
 import { DesignToolkit } from "@/components/home/DesignToolkit";
@@ -17,7 +17,7 @@ export default function AboutPage() {
   return (
     <main id="main-content" className="bg-bg">
       <AboutHero />
-      <About />
+
       <MissionVision />
       <WhatWeBring />
       <DesignToolkit />
