@@ -30,7 +30,7 @@ export const projects: Project[] = [
     description: "A high-converting digital growth website crafted to turn ad traffic into qualified leads across Meta, Google, and LinkedIn.",
     tags: ["Web Design", "Lead Gen", "Growth"],
     seoTitle: "Novarox — Digital Growth Agency Website & Lead Funnel",
-    seoDescription: "How S Solutions designed and built the Novarox high-converting agency website optimized for Meta, Google, and LinkedIn lead generation.",
+    seoDescription: "How Me4Tech designed and built the Novarox high-converting agency website optimized for Meta, Google, and LinkedIn lead generation.",
     overview: [
       "Novarox needed a sharp, conversion-first digital presence capable of turning paid social and search traffic into booked discovery calls. We designed a bold dark-mode interface anchored by clear value propositions, high-contrast call-to-action buttons, and social proof that builds immediate trust with founders and marketing leads.",
       "Every section was structured around buyer intent—pairing multi-channel performance proof across Meta Ads, Instagram Growth, Google Ads, and LinkedIn B2B lead generation with fast page loads and frictionless contact pathways on both desktop and mobile devices.",

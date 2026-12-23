@@ -1,6 +1,6 @@
-# S Solutions website
+# Me4Tech website
 
-The S Solutions agency website is built with Next.js, React, TypeScript and Tailwind CSS. Content and business details live in `src/content` and `src/config`; replaceable assets are mapped centrally in `src/config/assets.ts`.
+The Me4Tech agency website is built with Next.js, React, TypeScript and Tailwind CSS. Content and business details live in `src/content` and `src/config`; replaceable assets are mapped centrally in `src/config/assets.ts`.
 
 ## Local development
 

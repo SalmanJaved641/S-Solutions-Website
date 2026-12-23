@@ -31,7 +31,7 @@ export function Header() {
       >
         <Link
           href="/"
-          aria-label="S Solutions home"
+          aria-label="Me4Tech home"
           className="flex size-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
         >
           <BrandMark />

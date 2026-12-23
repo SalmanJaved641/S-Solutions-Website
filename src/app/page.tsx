@@ -6,8 +6,13 @@ import { ContactCta } from "@/components/home/ContactCta";
 import { Process } from "@/components/home/Process";
 import { BrandsMarquee } from "@/components/home/BrandsMarquee";
 import { ServicesStack } from "@/components/home/ServicesStack";
+import { getSiteSettings } from "@/lib/site-store";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const { settings } = await getSiteSettings();
+
   return (
     <main id="main-content">
       <Hero />
@@ -15,7 +20,7 @@ export default function HomePage() {
       <Process />
       <BrandsMarquee />
       <ServicesStack />
-      <Pricing />
+      {settings.showPricing && <Pricing />}
       <ProjectsGrid />
       <ContactCta />
     </main>

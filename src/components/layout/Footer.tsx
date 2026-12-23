@@ -80,7 +80,7 @@ export function Footer() {
               rel={siteConfig.portfolioUrl ? "noopener noreferrer" : undefined}
               className="font-semibold text-primary-400 hover:underline"
             >
-              S Solutions
+              Me4Tech
             </a>
           </p>
         </div>

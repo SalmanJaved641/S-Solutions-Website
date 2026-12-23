@@ -22,7 +22,7 @@ export function AboutHero() {
               <div className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 backdrop-blur-md">
                 <span className="size-1.5 rounded-full bg-secondary-400 shadow-[0_0_8px_#f7941d]" />
                 <span className="font-mono text-xs uppercase tracking-[0.24em] text-white/80">
-                  ABOUT S SOLUTIONS
+                  ABOUT ME4TECH
                 </span>
               </div>
             </Reveal>
@@ -65,7 +65,7 @@ export function AboutHero() {
           </div>
 
           <Reveal transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.2 }} className="mx-auto w-full max-w-[16rem] sm:max-w-sm lg:max-w-md">
-            <ParticleGlyph glyph="{S}" />
+            <ParticleGlyph glyph="{M}" />
           </Reveal>
         </div>
       </Container>

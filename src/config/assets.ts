@@ -9,9 +9,9 @@ export interface AssetManifest {
 
 // Replace a null with a public file path when the owner supplies that asset.
 export const assets: AssetManifest = {
-  logoIcon: "/images/logo/SS Logo.png",
-  logoFull: "/images/logo/SS Logo.png",
-  favicon: "/images/logo/S Solution Logo rounded.png",
+  logoIcon: "/images/logo/Me4Tech Logo.png",
+  logoFull: "/images/logo/Me4Tech Logo.png",
+  favicon: "/images/logo/Me4Tech Logo.png",
   marqueeLogos: {
     Novarox: "/images/brands/1 Novarox.png",
     Meta: "/images/brands/2 Meta.jpg",

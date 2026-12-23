@@ -6,8 +6,8 @@ export interface SocialLinks {
 }
 
 export const siteConfig = {
-  name: "S Solutions",
-  email: "mibusiness641@gmail.com",
+  name: "Me4Tech",
+  email: "me4techinc@gmail.com",
   phoneDisplay: "0328-8131351",
   phoneInternationalDisplay: "+92 (328) 8131351",
   whatsappDigits: "923288131351",

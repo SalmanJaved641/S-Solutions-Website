@@ -8,7 +8,7 @@ import { TypewriterWord } from "./TypewriterWord";
 import { HeroShape } from "./HeroShape";
 
 export function Hero() {
-  const booking = `${whatsappUrl}?text=${encodeURIComponent("Hi S Solutions, I'd like to book a 15-minute call.")}`;
+  const booking = `${whatsappUrl}?text=${encodeURIComponent("Hi Me4Tech, I'd like to book a 15-minute call.")}`;
 
   return <section id="home" className="relative flex min-h-svh items-center overflow-hidden pt-14 sm:pt-16">
     <HeroBackground />
