@@ -200,7 +200,6 @@ export default function AdminDashboard() {
               <ContentTab
                 settings={settings}
                 saving={saving}
-                savedMsg={savedMsg}
                 onUpdate={handleUpdateSettings}
               />
             )}

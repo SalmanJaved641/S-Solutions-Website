@@ -9,9 +9,7 @@ import {
   canonicalSiteUrl,
   organizationLogoUrl,
   siteConfig,
-  type SocialLinks,
 } from "@/config/site";
-import { getSiteSettings } from "@/lib/site-store";
 
 const bodyFont = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const headingFont = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading", display: "swap" });
@@ -57,19 +55,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#00050f", colorScheme: "dark" };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  // Read the currently saved social links on the server so the Organization
-  // JSON-LD reflects Admin edits. Fall back to the configured defaults on error.
-  let socialLinks: SocialLinks = { ...siteConfig.social };
-  try {
-    const { settings } = await getSiteSettings();
-    socialLinks = settings.socialLinks;
-  } catch {
-    /* keep configured defaults */
-  }
-  const social = Object.values(socialLinks).filter(
-    (url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()) && url.trim().length > 0
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const social = Object.values(siteConfig.social).filter((url) => url.trim().length > 0);
 
   const organization = {
     "@type": ["Organization", "ProfessionalService"],

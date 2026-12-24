@@ -14,9 +14,9 @@ export const siteConfig = {
   location: "Lahore, Pakistan",
   social: {
     facebook: "https://www.facebook.com/share/14umor9UV8L/",
-    instagram: "https://www.instagram.com/_s_solutions",
-    tiktok: "https://www.tiktok.com/@_s_solutions",
-    linkedin: "https://www.linkedin.com/company/s-solutions-agency/home/",
+    instagram: "https://www.instagram.com/me4tech.co",
+    tiktok: "https://www.tiktok.com/@me4tech.com",
+    linkedin: "https://www.linkedin.com/company/me4tech/home",
   } satisfies SocialLinks,
   portfolioUrl: "",
   bookingUrl: "",
