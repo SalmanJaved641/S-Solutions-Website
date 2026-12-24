@@ -1,4 +1,5 @@
-# S SOLUTIONS — WEBSITE SUPER PROMPT
+# S SOLUTIONS — WEBSITE SUPER PROMPT (HISTORICAL DESIGN BRIEF)
+`NOTE: This document is the original S Solutions build spec kept for design history. The live site and brand are now Me4Tech; treat current code and src/config/site.ts as the source of truth.`
 
 
 

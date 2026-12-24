@@ -42,7 +42,8 @@ export default function ServicesPage() {
                 whileInView="visible"
                 viewport={{ once: true, margin: "-80px" }}
                 variants={cardVariants}
-                className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[.03] transition-colors duration-300 hover:border-primary-400/40 hover:bg-white/[.06]"
+                className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[.03] transition-colors duration-300 hover:border-primary-400/40 hover:bg-white/[.06] scroll-mt-36"
+                id={`service-${service.id}`}
               >
                 {/* Image */}
                 <div className="relative h-56 overflow-hidden sm:h-64 lg:h-72">

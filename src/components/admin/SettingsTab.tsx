@@ -6,8 +6,6 @@ import {
   CheckCircle2,
   Database,
   ExternalLink,
-  Eye,
-  EyeOff,
   Mail,
   MapPin,
   MessageCircle,
@@ -15,7 +13,8 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import type { PersistenceMode, SiteSettings } from "@/lib/analytics-types";
+import type { PersistenceMode, SiteSettings, SiteSettingsPatch } from "@/lib/analytics-types";
+import { DeploymentStatus } from "./DeploymentStatus";
 
 export function SettingsTab({
   settings,
@@ -28,11 +27,10 @@ export function SettingsTab({
   persistence: PersistenceMode | null;
   saving: boolean;
   savedMsg: string;
-  onUpdate: (patch: Partial<Pick<SiteSettings, "showPricing" | "availableForWork" | "siteTagline">>) => Promise<void>;
+  onUpdate: (patch: SiteSettingsPatch) => Promise<void>;
 }) {
   const [taglineDraft, setTaglineDraft] = useState<string | null>(null);
   const taglineValue = taglineDraft ?? settings?.siteTagline ?? "";
-  const showPricing = settings?.showPricing ?? false;
   const availableForWork = settings?.availableForWork ?? true;
 
   return (
@@ -56,32 +54,10 @@ export function SettingsTab({
         </div>
       )}
 
-      {/* Visibility Controls */}
+      {/* Availability */}
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
-        <h2 className="font-heading text-base font-semibold">Visibility &amp; Sections</h2>
+        <h2 className="font-heading text-base font-semibold">Availability Status</h2>
         <div className="mt-4 divide-y divide-white/[0.07]">
-          <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-medium text-white">Show Pricing Section on Home Page</p>
-              <p className="mt-0.5 text-xs text-white/45">
-                Currently {showPricing ? "visible" : "hidden"} on the live homepage.
-              </p>
-            </div>
-            <button
-              type="button"
-              disabled={saving || !settings}
-              onClick={() => void onUpdate({ showPricing: !showPricing })}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition disabled:opacity-50 ${
-                showPricing
-                  ? "bg-green-500/20 text-green-300 hover:bg-green-500/30"
-                  : "border border-white/15 bg-white/[0.05] text-white/75 hover:bg-white/[0.1]"
-              }`}
-            >
-              {showPricing ? <Eye size={14} /> : <EyeOff size={14} />}
-              {showPricing ? "On (Visible)" : "Off (Hidden)"}
-            </button>
-          </div>
-
           <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-medium text-white">Availability Status Preference</p>
@@ -95,8 +71,8 @@ export function SettingsTab({
               onClick={() => void onUpdate({ availableForWork: !availableForWork })}
               className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition disabled:opacity-50 ${
                 availableForWork
-                  ? "bg-primary-500/20 text-primary-300 hover:bg-primary-500/30"
-                  : "border border-white/15 bg-white/[0.05] text-white/75 hover:bg-white/[0.1]"
+                  ? "bg-green-500/20 text-green-300 hover:bg-green-500/30"
+                  : "border border-white/15 bg-white/[.05] text-white/75 hover:bg-white/[.1]"
               }`}
             >
               <span
@@ -185,6 +161,9 @@ export function SettingsTab({
           </div>
         </div>
       </div>
+
+      {/* Production Deployment Status */}
+      <DeploymentStatus />
 
       {/* Storage & Security Notice */}
       <div className="grid gap-4 lg:grid-cols-2">

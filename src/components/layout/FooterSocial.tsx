@@ -1,4 +1,4 @@
-import { siteConfig } from "@/config/site";
+import { siteConfig, type SocialLinks } from "@/config/site";
 import { cn } from "@/lib/cn";
 
 function FacebookIcon({ className }: { className?: string }) {
@@ -40,13 +40,18 @@ const socialPlatforms = [
   { key: "linkedin", label: "LinkedIn", icon: LinkedInIcon },
 ] as const;
 
-export function FooterSocial({ className }: { className?: string }) {
+export function FooterSocial({ links, className }: { links?: SocialLinks; className?: string }) {
+  const resolved: SocialLinks = links ?? { ...siteConfig.social };
+  const platforms = socialPlatforms.filter(({ key }) => {
+    const url = resolved[key];
+    return typeof url === "string" && url.trim().length > 0;
+  });
   return (
     <div className={cn("flex gap-2.5", className)}>
-      {socialPlatforms.map(({ key, label, icon: Icon }) => (
+      {platforms.map(({ key, label, icon: Icon }) => (
         <a
           key={key}
-          href={siteConfig.social[key]}
+          href={resolved[key]}
           aria-label={label}
           target="_blank"
           rel="noopener noreferrer"

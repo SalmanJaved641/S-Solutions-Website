@@ -20,6 +20,12 @@ export const siteConfig = {
   } satisfies SocialLinks,
   portfolioUrl: "",
   bookingUrl: "",
+  // Source-control identifiers (non-secret) used by the deployment monitoring API.
+  repo: {
+    owner: "SalmanJaved641",
+    name: "S-Solutions-Website",
+    branch: "main",
+  },
   // Production origin used for canonical URLs, sitemap, robots.txt and JSON-LD.
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://me4tech.com",
   // White-background logo used only for Google/Organization structured data.

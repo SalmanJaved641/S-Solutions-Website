@@ -7,16 +7,25 @@ import { Container } from "@/components/ui/Container";
 import { BrandMark } from "./BrandMark";
 import { FooterSocial } from "./FooterSocial";
 import { FooterAccordion } from "./FooterAccordion";
+import { getSiteSettings } from "@/lib/site-store";
 
-export function Footer() {
+export async function Footer() {
   const year = new Date().getFullYear();
+  // Read saved social links so Admin edits apply to the live footer.
+  let socialLinks = siteConfig.social;
+  try {
+    const { settings } = await getSiteSettings();
+    socialLinks = settings.socialLinks;
+  } catch {
+    /* keep configured defaults */
+  }
   return (
     <footer className="border-t border-white/8 bg-bg py-16 sm:py-20">
       <Container>
         <div className="md:hidden">
           <BrandMark full />
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted">{footerContent.tagline}</p>
-          <FooterSocial className="mt-6" />
+          <FooterSocial links={socialLinks} className="mt-6" />
           <div className="mt-8">
             <FooterAccordion />
           </div>
@@ -28,7 +37,7 @@ export function Footer() {
             <p className="mt-7 font-mono text-[0.68rem] uppercase tracking-[.18em] text-white/45">
               {footerContent.socialLabel}
             </p>
-            <FooterSocial className="mt-3" />
+            <FooterSocial links={socialLinks} className="mt-3" />
           </div>
           <div>
             <h2 className="font-heading text-base font-semibold">{footerContent.companyLabel}</h2>

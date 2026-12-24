@@ -1,4 +1,12 @@
 export type PersistenceMode = "redis" | "file" | "memory";
+export type SocialPlatform = "facebook" | "instagram" | "tiktok" | "linkedin";
+export type SocialLinksPatch = Partial<Record<SocialPlatform, string>>;
+export interface SiteSettingsPatch {
+  showPricing?: boolean;
+  availableForWork?: boolean;
+  siteTagline?: string;
+  socialLinks?: SocialLinksPatch;
+}
 
 export type DeviceType = "desktop" | "mobile" | "tablet";
 export type SourceCategory = "Organic Search" | "Social" | "Direct" | "Referral" | "Campaign";
@@ -8,6 +16,12 @@ export interface SiteSettings {
   showPricing: boolean;
   availableForWork: boolean;
   siteTagline: string;
+  socialLinks: {
+    facebook: string;
+    instagram: string;
+    tiktok: string;
+    linkedin: string;
+  };
   updatedAt: string;
 }
 

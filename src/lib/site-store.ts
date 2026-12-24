@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { siteConfig } from "@/config/site";
 import type {
   AnalyticsEvent,
   AnalyticsRange,
@@ -7,6 +8,8 @@ import type {
   DeviceType,
   PersistenceMode,
   SiteSettings,
+  SiteSettingsPatch,
+  SocialLinksPatch,
   SourceCategory,
 } from "./analytics-types";
 
@@ -22,6 +25,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   showPricing: false,
   availableForWork: true,
   siteTagline: "We Build, Market & Scale Brands From 0x to 3x.",
+  socialLinks: { ...siteConfig.social },
   updatedAt: new Date(0).toISOString(),
 };
 
@@ -74,6 +78,26 @@ async function writeJsonFile(filePath: string, value: unknown): Promise<void> {
   await writeFile(filePath, JSON.stringify(value), "utf8");
 }
 
+function normalizeSocialUrl(
+  value: unknown,
+  fallback: string
+): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim().slice(0, 300);
+  if (!trimmed) return "";
+  if (!/^https?:\/\//i.test(trimmed)) return fallback;
+  return trimmed;
+}
+function normalizeSocialLinks(input?: Partial<SiteSettings["socialLinks"]> | null): SiteSettings["socialLinks"] {
+  const fallback = DEFAULT_SETTINGS.socialLinks;
+  const patch = (input ?? {}) as SocialLinksPatch;
+  return {
+    facebook: normalizeSocialUrl(patch.facebook, fallback.facebook),
+    instagram: normalizeSocialUrl(patch.instagram, fallback.instagram),
+    tiktok: normalizeSocialUrl(patch.tiktok, fallback.tiktok),
+    linkedin: normalizeSocialUrl(patch.linkedin, fallback.linkedin),
+  };
+}
 function normalizeSettings(input?: Partial<SiteSettings> | null): SiteSettings {
   return {
     showPricing: typeof input?.showPricing === "boolean" ? input.showPricing : DEFAULT_SETTINGS.showPricing,
@@ -85,6 +109,7 @@ function normalizeSettings(input?: Partial<SiteSettings> | null): SiteSettings {
       typeof input?.siteTagline === "string" && input.siteTagline.trim()
         ? input.siteTagline.trim().slice(0, 140)
         : DEFAULT_SETTINGS.siteTagline,
+    socialLinks: normalizeSocialLinks(input?.socialLinks),
     updatedAt: typeof input?.updatedAt === "string" ? input.updatedAt : DEFAULT_SETTINGS.updatedAt,
   };
 }
@@ -108,12 +133,13 @@ export async function getSiteSettings(): Promise<{ settings: SiteSettings; persi
 }
 
 export async function updateSiteSettings(
-  patch: Partial<Pick<SiteSettings, "showPricing" | "availableForWork" | "siteTagline">>
+  patch: SiteSettingsPatch
 ): Promise<{ settings: SiteSettings; persistence: PersistenceMode }> {
   const { settings: current } = await getSiteSettings();
   const next: SiteSettings = normalizeSettings({
     ...current,
     ...patch,
+    socialLinks: { ...current.socialLinks, ...(patch.socialLinks ?? {}) },
     updatedAt: new Date().toISOString(),
   });
   const mode = getPersistenceMode();

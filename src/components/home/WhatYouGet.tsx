@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { services } from "@/content/services";
 import { assets } from "@/config/assets";
@@ -10,18 +11,19 @@ import { Button } from "@/components/ui/Button";
 import { ServiceVisual } from "./ServiceVisual";
 
 export function WhatYouGet() {
+  // The first pillar is open by default; hovering or focusing another pillar
+  // selects it, and the selection persists (no reset when the pointer leaves).
   const [active, setActive] = useState(0);
-  const toggle = (index: number) => setActive((current) => current === index ? 0 : index);
   return <section id="services" className="section-space bg-bg"><Container>
     <SectionHeading eyebrow="SERVICES" title="WHAT YOU GET" />
-    <div className="mt-14 flex flex-col gap-2 lg:h-[35rem] lg:flex-row" onMouseLeave={() => setActive(0)}>
+    <div className="mt-14 flex flex-col gap-2 lg:h-[35rem] lg:flex-row">
       {services.map((service, index) => {
         const open = active === index;
         const imageSrc = assets.serviceImages[service.id];
-        return <article key={service.id} tabIndex={0} onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(index); } }} className={`service-panel ${open ? "is-open" : ""}`}>
-          <button type="button" onClick={() => toggle(index)} className="flex min-h-16 w-full items-center gap-4 text-left lg:pointer-events-none lg:block lg:h-full" aria-expanded={open} aria-label={`${open ? "Collapse" : "Expand"} ${service.title}`}>
+        return <Link key={service.id} href={`/services#service-${service.id}`} onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)} aria-label={`${service.title} — view this service on the Services page`} className={`service-panel block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 ${open ? "is-open" : ""}`}>
+          <span className="service-panel-trigger flex min-h-16 w-full items-center gap-4 text-left lg:block lg:h-full">
             <span className="font-heading text-sm font-semibold lg:hidden">{service.title}</span><span className="hidden lg:absolute lg:left-1/2 lg:top-1/2 lg:block lg:-translate-x-1/2 lg:-translate-y-1/2 lg:-rotate-90 lg:whitespace-nowrap lg:font-heading lg:text-lg lg:font-semibold lg:text-white/85">{service.title}</span>
-          </button>
+          </span>
           <div className="service-panel-content">
             <div className="flex flex-col p-5 pt-1 sm:p-7 lg:h-full lg:px-9 lg:py-8">
               <h3 className="shrink-0 font-heading text-3xl font-semibold tracking-[-.04em] sm:text-4xl">{service.title}</h3>
@@ -41,7 +43,7 @@ export function WhatYouGet() {
               )}
             </div>
           </div>
-        </article>;
+        </Link>;
       })}
     </div>
     <div className="mt-5 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center"><p className="font-mono text-xs uppercase tracking-[.14em] text-white/65">Not sure which service fits? Let&apos;s talk.</p><Button href="/contact" variant="glass" icon={<ArrowUpRight size={16} />}>Get in touch</Button></div>

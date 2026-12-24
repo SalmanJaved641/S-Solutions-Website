@@ -14,7 +14,7 @@ import { siteConfig } from "@/config/site";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { ContentTab } from "@/components/admin/ContentTab";
 import { SettingsTab } from "@/components/admin/SettingsTab";
-import type { PersistenceMode, SiteSettings } from "@/lib/analytics-types";
+import type { PersistenceMode, SiteSettings, SiteSettingsPatch } from "@/lib/analytics-types";
 
 type Section = "analytics" | "edit" | "settings";
 const navItems: { id: Section; label: string; icon: typeof BarChart3 }[] = [
@@ -69,9 +69,7 @@ export default function AdminDashboard() {
     };
   }, [authed]);
 
-  const handleUpdateSettings = async (
-    patch: Partial<Pick<SiteSettings, "showPricing" | "availableForWork" | "siteTagline">>
-  ) => {
+  const handleUpdateSettings = async (patch: SiteSettingsPatch) => {
     setSaving(true);
     setSavedMsg("");
     try {
@@ -80,14 +78,21 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        setSavedMsg("Failed to save changes. Please try again.");
+        window.setTimeout(() => setSavedMsg(""), 3500);
+        return;
+      }
       const json = (await res.json()) as {
         settings: SiteSettings;
         persistence: PersistenceMode;
       };
       setSettings(json.settings);
       setPersistence(json.persistence);
-      setSavedMsg("Settings saved and applied live.");
+      setSavedMsg("Changes saved and applied live.");
+      window.setTimeout(() => setSavedMsg(""), 3500);
+    } catch {
+      setSavedMsg("Network error while saving. Please try again.");
       window.setTimeout(() => setSavedMsg(""), 3500);
     } finally {
       setSaving(false);
@@ -195,6 +200,7 @@ export default function AdminDashboard() {
               <ContentTab
                 settings={settings}
                 saving={saving}
+                savedMsg={savedMsg}
                 onUpdate={handleUpdateSettings}
               />
             )}
