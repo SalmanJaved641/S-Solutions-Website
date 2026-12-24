@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { assets } from "@/config/assets";
+import { canonicalSiteUrl } from "@/config/site";
 import { getProjectBySlug, projectCategoryLabels, projects } from "@/content/projects";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -28,10 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: project.seoDescription,
     alternates: { canonical: `/projects/${project.id}` },
     openGraph: {
+      type: "article",
       title: project.seoTitle,
       description: project.seoDescription,
       url: `/projects/${project.id}`,
-      ...(imageSrc ? { images: [{ url: imageSrc, alt: `${project.name} showcase` }] } : {}),
+      ...(imageSrc
+        ? { images: [{ url: imageSrc, width: 1800, height: 900, alt: `${project.name} showcase` }] }
+        : {}),
     },
   };
 }
@@ -46,8 +50,27 @@ export default async function ProjectDetailPage({ params }: Props) {
   const currentIndex = projects.findIndex((item) => item.id === project.id);
   const nextProject = projects[(currentIndex + 1) % projects.length];
 
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: canonicalSiteUrl },
+      { "@type": "ListItem", position: 2, name: "Projects", item: `${canonicalSiteUrl}/projects` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: project.name,
+        item: `${canonicalSiteUrl}/projects/${project.id}`,
+      },
+    ],
+  };
+
   return (
     <main id="main-content" className="bg-bg pt-28 sm:pt-36">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
+      />
       <Container>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link

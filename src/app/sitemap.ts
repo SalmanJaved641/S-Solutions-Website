@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/config/site";
+import { canonicalSiteUrl } from "@/config/site";
 import { projects } from "@/content/projects";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // Remove trailing slashes to avoid duplicate slashes in URLs
-  const baseUrl = siteConfig.siteUrl.replace(/\/+$/, "");
+  // Base origin without trailing slashes to avoid duplicate slashes in URLs
+  const baseUrl = canonicalSiteUrl;
 
   // Main public website pages
   const staticRoutes: MetadataRoute.Sitemap = [

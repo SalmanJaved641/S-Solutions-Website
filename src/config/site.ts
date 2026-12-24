@@ -20,7 +20,23 @@ export const siteConfig = {
   } satisfies SocialLinks,
   portfolioUrl: "",
   bookingUrl: "",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Production origin used for canonical URLs, sitemap, robots.txt and JSON-LD.
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://me4tech.com",
+  // White-background logo used only for Google/Organization structured data.
+  organizationLogoPath: "/images/logo/Me4Tech profile logo.png",
+  seo: {
+    homeTitle: "Me4Tech | Shopify, Web & App Development & Digital Marketing Agency",
+    homeDescription:
+      "Me4Tech is a digital agency in Lahore, Pakistan, specializing in web & app development, Shopify e-commerce and performance marketing to help businesses grow.",
+  },
 } as const;
+
+export const canonicalSiteUrl = siteConfig.siteUrl.replace(/\/+$/, "");
+
+// Absolute production URL of the Organization/ProfessionalService schema logo.
+export const organizationLogoUrl = new URL(
+  encodeURI(siteConfig.organizationLogoPath),
+  canonicalSiteUrl
+).toString();
 
 export const whatsappUrl = `https://wa.me/${siteConfig.whatsappDigits}`;

@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { ProjectsGrid } from "@/components/home/ProjectsGrid";
 import { ContactCta } from "@/components/home/ContactCta";
-import { projectCategoryLabels, type ProjectCategory } from "@/content/projects";
+import { type ProjectCategory } from "@/content/projects";
 
 const categories: { label: string; value: ProjectCategory | "all" }[] = [
   { label: "All", value: "all" },
