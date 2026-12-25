@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Inter, JetBrains_Mono, Space_Grotesk, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -101,5 +102,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     "@graph": [organization, website],
   };
 
-  return <html lang="en" data-scroll-behavior="smooth" className={`${bodyFont.variable} ${headingFont.variable} ${monoFont.variable} ${serifFont.variable}`} suppressHydrationWarning><body suppressHydrationWarning><a href="#main-content" className="skip-link">Skip to content</a><AnalyticsTracker /><Header /><CustomCursor /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />{children}<Footer /></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth" className={`${bodyFont.variable} ${headingFont.variable} ${monoFont.variable} ${serifFont.variable}`} suppressHydrationWarning><body suppressHydrationWarning><a href="#main-content" className="skip-link">Skip to content</a><AnalyticsTracker /><Script id="gtm-dataLayer" strategy="afterInteractive">{`window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());`}</Script><Script id="gtm-loader" src="https://www.googletagmanager.com/gtm.js?id=GTM-KVDG475G" strategy="afterInteractive" /><Header /><CustomCursor /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />{children}<Footer /></body></html>;
 }
